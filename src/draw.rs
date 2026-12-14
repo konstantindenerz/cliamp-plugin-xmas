@@ -1,8 +1,9 @@
-use crate::state::State;
+use crate::state::{State, TIERS, Tier, Way};
 use crate::theme::{Colors, Key, RESET, Rgb, channels, key, mix, mix_key};
 use std::fmt::Write;
 
 mod scene;
+mod tree;
 
 pub const MAX_LOD: usize = 4;
 
@@ -60,6 +61,7 @@ struct Palette {
 pub struct Canvas {
     pub lod: usize, // level of detail: 1 draws everything, higher numbers less
     aurora: bool,
+    tiers: [Tier; TIERS],
     cp: f64, // cosine and sine of PITCH
     sp: f64,
 
@@ -107,9 +109,19 @@ pub struct Canvas {
     shaded_drop: u32,
     shaded_hue: usize,
 
+    boughs: Vec<tree::Bough>,
     // A beat squashes the tree and the wind bends it.
     squash: f64,
     bend: f64,
+    // Beats and s since the tree came apart, and how.
+    beats_in: f64,
+    secs_in: f64,
+    way: Way,
+    // Per tier: how far its needles are out, the share of them that has
+    // grown and for how long it has been shedding.
+    grown: [f64; TIERS],
+    leafy: [f64; TIERS],
+    shed: [Option<f64>; TIERS],
 
     bytes: usize, // of the last frame
 }
@@ -133,6 +145,7 @@ impl Canvas {
         Canvas {
             lod: 1,
             aurora,
+            tiers: std::array::from_fn(Tier::new),
             cp: libm::cos(PITCH),
             sp: libm::sin(PITCH),
             dots: Vec::new(),
@@ -167,8 +180,15 @@ impl Canvas {
             snow_of: Vec::new(),
             shaded_drop: 0,
             shaded_hue: 0,
+            boughs: Vec::new(),
             squash: 1.0,
             bend: 0.0,
+            beats_in: 0.0,
+            secs_in: 0.0,
+            way: Way::Burst,
+            grown: [0.0; TIERS],
+            leafy: [0.0; TIERS],
+            shed: [None; TIERS],
             bytes: 0,
         }
     }
@@ -202,6 +222,7 @@ impl Canvas {
         self.unit = f64::max(4.0, f64::min(0.84 * self.h / self.cp, 0.95 * self.w));
         self.small = ((45.0 - self.unit) / 15.0).clamp(0.0, 1.0);
         self.painted = false; // the colors depend on it
+        self.build();
         self.lay_out();
     }
 
@@ -374,8 +395,16 @@ impl Canvas {
     pub fn draw(&mut self, s: &State, colors: &Colors) -> String {
         self.plant();
         self.palette(s, colors);
+        self.grow(s);
         self.draw_backs(s, colors);
         self.draw_scenery(s);
+        self.draw_trunk();
+        self.draw_needles(s);
+        self.draw_chain(s);
+        self.draw_baubles(s);
+        self.draw_star(s);
+        self.draw_ring(s);
+        self.draw_powder(s);
         self.draw_whirl(s);
         self.draw_snow(s);
         self.encode()
