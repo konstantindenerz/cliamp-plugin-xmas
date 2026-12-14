@@ -1,6 +1,8 @@
 //! Xmas: a Christmas tree that grows to the beat and comes apart on a drop,
 //! drawn with Braille dots.
+mod state;
 mod theme;
+mod tree;
 
 use cliamp_plugin::{Frame, Reply, Value, plugin};
 
