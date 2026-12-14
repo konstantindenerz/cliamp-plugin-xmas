@@ -1,6 +1,8 @@
 //! Xmas: a Christmas tree that grows to the beat and comes apart on a drop,
 //! drawn with Braille dots.
+mod music;
 mod state;
+mod tempo;
 mod theme;
 mod tree;
 
