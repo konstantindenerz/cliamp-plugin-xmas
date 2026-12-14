@@ -4,5 +4,8 @@
   "name": "Xmas",
   "version": "1.0.0",
   "description": "A Christmas tree that grows to the beat",
-  "visualizer": true
+  "permissions": ["keymap"],
+  "visualizer": true,
+  "events": ["app.start", "playback.state", "track.change"],
+  "commands": ["theme"]
 }
