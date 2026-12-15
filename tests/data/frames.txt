@@ -1,0 +1,22 @@
+groove 80x7: f1b16a4d2b872a62
+groove 60x12: 30462c59fad11a86
+groove 140x40: 1eba1e41506e7ad1
+burst 80x7: b46c4782851369ba
+burst 60x12: 0d7e965fdd6102cf
+burst 140x40: 3d3cd9e408bd8be0
+twister 80x7: f9aba05ba9829dd2
+twister 60x12: 4e3fb4e2547e3112
+twister 140x40: c9746baa2e83fdf8
+blizzard 80x7: 9493bfb0dc8e039b
+blizzard 60x12: 7a54f865e2013d71
+blizzard 140x40: b0298f4609297e9c
+breaks 80x7: e60398e54c9c4784
+breaks 60x12: 3337e5870af1bd38
+breaks 140x40: 2bbc307546bf618a
+theme classic 90x20: 4e22c652d43cfdf7
+theme frost 90x20: f134c9e03cc3361f
+theme candy 90x20: 7719327557c29ef4
+theme tokyonight 90x20: bc4af2754e216eea
+theme catppuccin 90x20: c9d4b50d99da0588
+theme gruvbox 90x20: 337824ae398a8bed
+theme kode 90x20: 979a8767e8f059ea

@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
+mod frames;
 mod music;
 mod plugin;
 mod theme;
