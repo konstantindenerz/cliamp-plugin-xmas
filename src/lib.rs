@@ -10,6 +10,8 @@ mod draw;
 mod music;
 mod state;
 mod tempo;
+#[cfg(test)]
+mod tests;
 mod theme;
 mod tree;
 mod xmas;
