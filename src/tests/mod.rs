@@ -1,14 +1,17 @@
 // The tests run the plugin natively against a fake of cliamp.
+use crate::draw::DOT;
 use crate::state::{BANDS, Kind};
 use crate::theme::Config;
 use crate::xmas::{Host, Status, Xmas};
 use Status::Paused;
 use cliamp_plugin::{Value, json};
 use std::collections::HashMap;
-use std::fs;
+use std::fs::{self, File};
+use std::io::BufWriter;
 use std::path::Path;
 
 mod frames;
+mod look;
 mod music;
 mod plugin;
 mod theme;
@@ -377,4 +380,42 @@ pub fn parse(out: &str, rows: usize, cols: usize, ground: Rgb) -> Vec<Vec<Cell>>
         x += 1;
     }
     grid
+}
+
+pub const PX: usize = 4; // pixels per Braille dot
+
+// picture renders a frame as rows of RGB pixels.
+pub fn picture(out: &str, rows: usize, cols: usize, ground: Rgb) -> Vec<u8> {
+    let width = cols * 2 * PX;
+    let mut img = vec![0; width * rows * 4 * PX * 3];
+    let mut set = |x: usize, y: usize, c: Rgb| {
+        img[(y * width + x) * 3..][..3].copy_from_slice(&c);
+    };
+    for (y, line) in parse(out, rows, cols, ground).into_iter().enumerate() {
+        for (x, c) in line.into_iter().enumerate() {
+            for i in 0..8 * PX * PX {
+                set(x * 2 * PX + i % (2 * PX), y * 4 * PX + i / (2 * PX), c.bg);
+            }
+            for (k, bit) in DOT.into_iter().enumerate() {
+                if c.dots & bit != 0 {
+                    for i in 0..(PX - 1) * (PX - 1) {
+                        let (px, py) = (i % (PX - 1), i / (PX - 1));
+                        set((x * 2 + k % 2) * PX + px, (y * 4 + k / 2) * PX + py, c.fg);
+                    }
+                }
+            }
+        }
+    }
+    img
+}
+
+// save writes the pixels of a picture as a PNG.
+pub fn save(file: &Path, pixels: &[u8], width: usize) {
+    let height = pixels.len() / 3 / width;
+    let out = BufWriter::new(File::create(file).unwrap());
+    let mut encoder = png::Encoder::new(out, width as u32, height as u32);
+    encoder.set_color(png::ColorType::Rgb);
+    let mut writer = encoder.write_header().unwrap();
+    writer.write_image_data(pixels).unwrap();
+    writer.finish().unwrap();
 }
