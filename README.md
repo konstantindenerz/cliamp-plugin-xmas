@@ -1,5 +1,11 @@
 # cliamp-plugin-xmas
 
+
+
+https://github.com/user-attachments/assets/95b1e4d7-1dc7-4517-9b97-d8952be120b9
+
+
+
 A music visualizer plugin for [cliamp](https://github.com/bjarneo/cliamp): a Christmas tree that grows to the beat, sheds in a break and comes apart on a drop. It is drawn with Braille dots, the aurora and the light on the snow are a background tint behind them.
 
 The trunk and its boughs are always there. The needles, the string of lights, the baubles and at last the star go up within eight beats. Then the tree turns, one turn in eight beats, and changes direction every now and then. It hops on every beat: it is lowest right on the beat and stretches in between. On top of that:
